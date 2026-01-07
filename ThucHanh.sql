@@ -1,95 +1,233 @@
-CREATE DATABASE mini_project_ss08;
-USE mini_project_ss08;
+create database session8;
+use session8;
 
--- Xóa bảng nếu đã tồn tại (để chạy lại nhiều lần)
-DROP TABLE IF EXISTS bookings;
-DROP TABLE IF EXISTS rooms;
-DROP TABLE IF EXISTS guests;
-
--- Bảng khách hàng
-CREATE TABLE guests (
-    guest_id INT PRIMARY KEY AUTO_INCREMENT,
-    guest_name VARCHAR(100),
-    phone VARCHAR(20)
+create table customers(
+	customerId int primary key,
+    customerName varchar(100) not null,
+    email varchar(100) not null unique,
+    phone varchar(10) not null unique
 );
 
--- Bảng phòng
-CREATE TABLE rooms (
-    room_id INT PRIMARY KEY AUTO_INCREMENT,
-    room_type VARCHAR(50),
-    price_per_day DECIMAL(10,0)
+create table categories(
+	categoryId int primary key,
+    categoryName varchar(255)
 );
 
--- Bảng đặt phòng
-CREATE TABLE bookings (
-    booking_id INT PRIMARY KEY AUTO_INCREMENT,
-    guest_id INT,
-    room_id INT,
-    check_in DATE,
-    check_out DATE,
-    FOREIGN KEY (guest_id) REFERENCES guests(guest_id),
-    FOREIGN KEY (room_id) REFERENCES rooms(room_id)
+create table products(
+	productId int primary key,
+    productName varchar(255) not null unique,
+	price decimal(10, 2) not null,
+    categoryId int,
+    
+    check(price > 0),
+    foreign key(categoryId) references categories(categoryId)
 );
 
-INSERT INTO guests (guest_name, phone) VALUES
-('Nguyễn Văn An', '0901111111'),
-('Trần Thị Bình', '0902222222'),
-('Lê Văn Cường', '0903333333'),
-('Phạm Thị Dung', '0904444444'),
-('Hoàng Văn Em', '0905555555');
+create table orders(
+	orderId int primary key,
+    customerId int,
+    orderDate date,
+    status enum("pending", "completed", "cancel") default("pending"),
+    
+    foreign key(customerId) references customers(customerId)
+);
 
-INSERT INTO rooms (room_type, price_per_day) VALUES
-('Standard', 500000),
-('Standard', 500000),
-('Deluxe', 800000),
-('Deluxe', 800000),
-('VIP', 1500000),
-('VIP', 2000000);
+create table orderItems(
+	orderItemId int primary key,
+    orderId int,
+    productId int,
+    quantity int,
+    
+    foreign key(orderId) references orders(orderId),
+    foreign key(productId) references products(productId),
+    check(quantity > 0)
+);
 
-INSERT INTO bookings (guest_id, room_id, check_in, check_out) VALUES
-(1, 1, '2024-01-10', '2024-01-12'), -- 2 ngày
-(1, 3, '2024-03-05', '2024-03-10'), -- 5 ngày
-(2, 2, '2024-02-01', '2024-02-03'), -- 2 ngày
-(2, 5, '2024-04-15', '2024-04-18'), -- 3 ngày
-(3, 4, '2023-12-20', '2023-12-25'), -- 5 ngày
-(3, 6, '2024-05-01', '2024-05-06'), -- 5 ngày
-(4, 1, '2024-06-10', '2024-06-11'); -- 1 ngày
+INSERT INTO customers (customerId, customerName, email, phone) VALUES
+(1, 'Nguyen Van An', 'an.nguyen@gmail.com', '0901234567'),
+(2, 'Tran Thi Binh', 'binh.tran@gmail.com', '0901234568'),
+(3, 'Le Hoang Cuong', 'cuong.le@gmail.com', '0901234569'),
+(4, 'Pham Minh Duc', 'duc.pham@gmail.com', '0901234570'),
+(5, 'Vo Thi Hoa', 'hoa.vo@gmail.com', '0901234571'),
+(6, 'Dang Quoc Huy', 'huy.dang@gmail.com', '0901234572'),
+(7, 'Do Thanh Khang', 'khang.do@gmail.com', '0901234573'),
+(8, 'Bui Thi Lan', 'lan.bui@gmail.com', '0901234574'),
+(9, 'Nguyen Minh Nam', 'nam.nguyen@gmail.com', '0901234575'),
+(10,'Tran Quoc Phong', 'phong.tran@gmail.com', '0901234576');
 
--- p1 
--- Liệt kê tên khách và số điện thoại của tất cả khách hàng 
-select guest_name, phone from guests;
+INSERT INTO categories (categoryId, categoryName) VALUES
+(1, 'Điện tử'),
+(2, 'Gia dụng'),
+(3, 'Thời trang'),
+(4, 'Thực phẩm'),
+(5, 'Sách'),
+(6, 'Đồ chơi'),
+(7, 'Thể thao'),
+(8, 'Mỹ phẩm'),
+(9, 'Nội thất'),
+(10, 'Văn phòng phẩm');
 
--- Liệt kê các loại phòng khác nhau trong khách sạn 
-select room_type from rooms group by room_type;
+INSERT INTO products (productId, productName, price, categoryId) VALUES
+(1, 'Dien thoai Samsung A15', 4500000.00, 1),
+(2, 'Laptop Dell Inspiron', 18500000.00, 1),
+(3, 'Noi com dien Sharp', 1200000.00, 2),
+(4, 'May hut bui Panasonic', 3200000.00, 2),
+(5, 'Ao thun nam', 250000.00, 3),
+(6, 'Quan jean nu', 450000.00, 3),
+(7, 'Sach lap trinh SQL', 180000.00, 5),
+(8, 'Bong da the thao', 300000.00, 7),
+(9, 'Son moi cao cap', 520000.00, 8),
+(10, 'Ban lam viec go', 2500000.00, 9);
 
--- Hiển thị loại phòng và giá thuê theo ngày, sắp xếp theo giá tăng dần 
-select room_type, price_per_day from rooms order by price_per_day asc;
+INSERT INTO orders (orderId, customerId, orderDate, status) VALUES
+(1, 1, '2025-01-02', 'completed'),
+(2, 1, '2025-01-05', 'completed'),
+(3, 1, '2025-01-08', 'completed'),
+(4, 1, '2025-01-12', 'pending'),
+(5, 1, '2025-01-15', 'completed'),
+(6, 1, '2025-01-18', 'cancel'),
 
--- Hiển thị các phòng có giá thuê lớn hơn 1.000.000 
-select room_id, room_type, price_per_day from rooms where price_per_day > 1000000;
+(7, 2, '2025-01-03', 'completed'),
+(8, 2, '2025-01-10', 'pending'),
+(9, 2, '2025-01-20', 'completed'),
+(10, 2, '2025-01-25', 'completed'),
 
--- Liệt kê các lần đặt phòng diễn ra trong năm 2024 
-select * from bookings where check_in > '2024-01-01' and check_in < '2025-01-01';
+(11, 3, '2025-01-06', 'completed'),
+(12, 3, '2025-01-22', 'cancel'),
 
--- Cho biết số lượng phòng của từng loại phòng 
-select room_type, count(*) as room_quantity from rooms group by room_type;
+(13, 4, '2025-01-07', 'completed'),
 
--- p2
--- Hãy liệt kê danh sách các lần đặt phòng, Với mỗi lần đặt phòng, hãy hiển thị:
--- Tên khách hàng
--- Loại phòng đã đặt
--- Ngày nhận phòng (check_in)
-select g.guest_name, r.room_type, b.check_in from bookings b join guests g on b.guest_id = g.guest_id join rooms r on b.room_id = r.room_id;
+(14, 5, '2025-01-09', 'completed'),
+(15, 5, '2025-01-28', 'pending'),
 
--- Cho biết mỗi khách đã đặt phòng bao nhiêu lần 
-select g.guest_name, count(b.booking_id) as num_of_bookings from guests g left join bookings b on  g.guest_id = b.guest_id group by  g.guest_name;  
+(16, 6, '2025-01-11', 'completed'),
 
--- Tính doanh thu của mỗi phòng, với công thức: “Doanh thu = số ngày ở × giá thuê theo ngày” 
-select b.booking_id, (b.check_out - b.check_in) as stay_days, r.price_per_day, (b.check_out - b.check_in) * r.price_per_day as revenue from bookings b join rooms r on b.room_id = r.room_id;
+(17, 7, '2025-01-13', 'completed'),
+(18, 7, '2025-01-26', 'completed'),
 
--- Hiển thị tổng doanh thu của từng loại phòng 
-select r.room_type, sum((b.check_out - b.check_in) * r.price_per_day) as total_revenue from bookings b join rooms r on  b.room_id = r.room_id group by r.room_type;
+(19, 8, '2025-01-14', 'pending'),
+(20, 8, '2025-01-30', 'completed');
 
--- Tìm những khách đã đặt phòng từ 2 lần trở lên 
-select g.guest_name, COUNT(b.booking_id) AS booking_count from guests g join bookings b on g.guest_id = b.guest_id group by g.guest_name having COUNT(b.booking_id) >= 2;
 
+INSERT INTO orderItems (orderItemId, orderId, productId, quantity) VALUES
+(1, 1, 1, 1),
+(2, 1, 5, 2),
+(3, 2, 2, 1),
+(4, 2, 7, 3),
+(5, 3, 3, 1),
+(6, 3, 8, 2),
+(7, 4, 4, 1),
+(8, 4, 6, 2),
+(9, 5, 9, 1),
+(10, 6, 1, 2),
+(11, 6, 10, 1),
+(12, 7, 5, 3),
+(13, 8, 7, 2),
+(14, 8, 8, 1),
+(15, 9, 2, 1),
+(16, 9, 4, 1),
+(17, 10, 3, 2),
+(18, 11, 6, 1),
+(19, 11, 9, 2),
+(20, 12, 10, 1);
+
+-- Lấy danh sách tất cả danh mục sản phẩm trong hệ thống.
+select * from categories;
+
+-- Lấy danh sách đơn hàng có trạng thái là COMPLETED
+select * from orders
+where status = "completed";  
+
+-- Lấy danh sách sản phẩm và sắp xếp theo giá giảm dần
+select * from products
+order by price desc;
+
+-- Lấy 5 sản phẩm có giá cao nhất, bỏ qua 2 sản phẩm đầu tiên
+select * from products
+order by price desc
+limit 5 offset 2;
+
+-- Lấy danh sách sản phẩm kèm tên danh mục
+select p.productId, p.productName, p.price, c.categoryName from products p
+join categories c on c.categoryId = p.categoryId; 
+
+--
+select o.orderid, o.orderdate, c.customername, o.status from orders o
+join customers c on o.customerid = c.customerid;
+
+-- Lấy danh sách khách hàng có tổng số đơn hàng ≥ 2
+select 
+    c.customerid,
+    c.customername,
+    count(o.orderid) as total_orders
+from customers c
+join orders o on c.customerid = o.customerid
+group by c.customerid, c.customername
+having count(o.orderid) >= 2;
+
+-- Thống kê giá trung bình, thấp nhất và cao nhất của sản phẩm theo danh mục
+select 
+    c.categoryname,
+    avg(p.price) as avg_price,
+    min(p.price) as min_price,
+    max(p.price) as max_price
+from products p
+join categories c on p.categoryid = c.categoryid
+group by c.categoryname;
+
+-- Lấy danh sách sản phẩm có giá cao hơn giá trung bình của tất cả sản phẩm
+select 
+    productid,
+    productname,
+    price,
+    categoryid
+from products
+where price > (
+    select avg(price) from products
+);
+
+-- Lấy danh sách khách hàng đã từng đặt ít nhất một đơn hàng 
+select 
+    c.customerid,
+    c.customername
+from customers c 
+where c.customerid in (
+    select o.customerid from orders o
+);
+
+-- Lấy đơn hàng có tổng số lượng sản phẩm lớn nhất.
+select 
+    o.orderid,
+    c.customername,
+    o.orderdate,
+    o.status,
+    sum(oi.quantity) as total_quantity
+from orders o
+join customers c on o.customerid = c.customerid
+join orderitems oi on o.orderid = oi.orderid
+group by o.orderid, c.customername, o.orderdate, o.status
+having sum(oi.quantity) = (
+    select max(total_qty)
+    from (
+        select sum(quantity) as total_qty
+        from orderitems
+        group by orderid
+    ) as sub
+);
+
+-- Từ bảng tạm (subquery), thống kê tổng số lượng sản phẩm đã mua của từng khách hàng
+select 
+    sub.customerid,
+    sub.customername,
+    sum(sub.quantity) as total_quantity
+from (
+    select 
+        c.customerid,
+        c.customername,
+        oi.quantity
+    from customers c
+    join orders o on c.customerid = o.customerid
+    join orderitems oi on o.orderid = oi.orderid
+) as sub
+group by sub.customerid, sub.customername;
+ 
